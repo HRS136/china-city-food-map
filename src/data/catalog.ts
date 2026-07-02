@@ -1,7 +1,8 @@
 import { cityFoods } from "./index"
+import { ALL_PROVINCES, CHINA_PROVINCE_NAMES } from "./provinceRegions"
 import type { CityFood, Food } from "./types"
 
-export const DEFAULT_FILTER = "全部"
+export const DEFAULT_FILTER = ALL_PROVINCES
 
 export const PRIMARY_CATEGORIES = ["小吃", "面点", "名菜", "海鲜", "特产", "甜点", "宴席菜"]
 
@@ -30,7 +31,7 @@ export const foodById = new Map(foodRecords.map((record) => [record.food.id, rec
 
 export const provinces = [
   DEFAULT_FILTER,
-  ...Array.from(new Set(cityFoods.map((city) => city.province))),
+  ...CHINA_PROVINCE_NAMES,
 ]
 
 export const categories = [

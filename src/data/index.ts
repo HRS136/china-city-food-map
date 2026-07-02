@@ -29,6 +29,9 @@ import { gansu } from "./provinces/gansu"
 import { qinghai } from "./provinces/qinghai"
 import { ningxia } from "./provinces/ningxia"
 import { xinjiang } from "./provinces/xinjiang"
+import { taiwan } from "./provinces/taiwan"
+import { xianggang } from "./provinces/xianggang"
+import { aomen } from "./provinces/aomen"
 import type { CityFood } from "./types"
 
 export const cityFoods: CityFood[] = [
@@ -62,7 +65,10 @@ export const cityFoods: CityFood[] = [
   ...gansu,
   ...qinghai,
   ...ningxia,
-  ...xinjiang
+  ...xinjiang,
+  ...taiwan,
+  ...xianggang,
+  ...aomen
 ]
 
 export type { Food, CityFood } from "./types"

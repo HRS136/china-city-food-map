@@ -7,21 +7,23 @@ import { FoodImage } from './FoodImage';
 
 interface FoodCardProps {
   food: Food;
+  compact?: boolean;
 }
 
-export const FoodCard = memo(function FoodCard({ food }: FoodCardProps) {
+export const FoodCard = memo(function FoodCard({ food, compact = false }: FoodCardProps) {
   const { isFoodFavorite, toggleFoodFavorite } = useFavorites();
   const isFavorite = isFoodFavorite(food.id);
 
   return (
-    <article className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <Link to={`/food/${food.id}`} className="block focus:outline-none focus:ring-2 focus:ring-red-200">
+    <article className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg">
+      <Link to={`/food/${food.id}`} className="block focus:outline-none focus:ring-4 focus:ring-red-100">
         <div className="p-3">
           <FoodImage
             imageUrl={food.imageUrl}
             name={food.name}
-            className="group"
-            imageClassName="transition duration-300 group-hover:scale-105"
+            className="shadow-md"
+            imageClassName="transition duration-500 group-hover:scale-105"
+            titleClassName={compact ? 'text-lg' : 'text-2xl'}
           />
         </div>
       </Link>
@@ -44,22 +46,28 @@ export const FoodCard = memo(function FoodCard({ food }: FoodCardProps) {
           </div>
         </div>
 
-        <p className="text-sm leading-6 text-slate-700">{food.intro}</p>
+        <p className={`text-sm leading-6 text-slate-700 ${compact ? 'line-clamp-3' : ''}`}>
+          {food.intro}
+        </p>
 
-        <div>
-          <h4 className="text-sm font-semibold text-slate-900">主要食材</h4>
-          <TagList items={food.ingredients?.length ? food.ingredients : ['待补充']} tone="amber" />
-        </div>
+        {!compact ? (
+          <>
+            <div>
+              <h4 className="text-sm font-semibold text-slate-900">主要食材</h4>
+              <TagList items={food.ingredients?.length ? food.ingredients : ['待补充']} tone="amber" />
+            </div>
 
-        <div>
-          <h4 className="text-sm font-semibold text-slate-900">图片关键词</h4>
-          <TagList items={food.imageKeywords} tone="slate" />
-        </div>
+            <div>
+              <h4 className="text-sm font-semibold text-slate-900">图片关键词</h4>
+              <TagList items={food.imageKeywords} tone="slate" />
+            </div>
+          </>
+        ) : null}
 
         <button
           type="button"
           onClick={() => toggleFoodFavorite(food.id)}
-          className={`w-full rounded-md border px-3 py-2 text-sm font-medium transition ${
+          className={`w-full rounded-xl border px-3 py-2 text-sm font-medium transition ${
             isFavorite
               ? 'border-red-600 bg-red-50 text-red-800'
               : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-red-200 hover:bg-white hover:text-red-700'
