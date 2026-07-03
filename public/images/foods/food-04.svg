@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="local food image">
+  <defs><linearGradient id="g" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#0f172a"/><stop offset=".55" stop-color="#0f766e"/><stop offset="1" stop-color="#ccfbf1"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <ellipse cx="201" cy="165" rx="112" ry="70" fill="#f0fdfa" opacity=".92"/>
+  <path d="M118 154c45-34 119-34 165 0 21 16 21 39 0 55-46 34-120 34-165 0-21-16-21-39 0-55Z" fill="#67e8f9"/>
+  <path d="M156 158h92m-74 26h112" stroke="#155e75" stroke-width="9" stroke-linecap="round"/>
+</svg>

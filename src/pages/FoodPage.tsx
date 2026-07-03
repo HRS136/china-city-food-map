@@ -5,6 +5,7 @@ import { FoodImage } from '../components/FoodImage';
 import { loadFoodById, type FoodRouteRecord } from '../data/routeLoaders';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { preloadFoodImages } from '../utils/foodImage';
 
 export function FoodPage() {
   const { foodId = '' } = useParams();
@@ -42,6 +43,10 @@ export function FoodPage() {
         ? `${food.name}是${matchedCity.province}${matchedCity.city}代表美食，了解其口味、历史、推荐季节和主要食材。`
         : '探索中国地方美食介绍、历史故事、推荐季节和主要食材。',
   });
+
+  useEffect(() => {
+    preloadFoodImages(food ? [food] : []);
+  }, [food]);
 
   if (isLoading) {
     return <DetailLoading />;
@@ -136,7 +141,7 @@ export function FoodPage() {
             </div>
 
             <aside className="border-t border-slate-200 bg-[#fbf7ef] p-4 sm:p-5 lg:border-l lg:border-t-0">
-              <FoodImage imageUrl={food.imageUrl} name={food.name} titleClassName="text-2xl" />
+              <FoodImage food={food} titleClassName="text-2xl" />
 
               <dl className="mt-5 grid gap-3 text-sm">
                 <InfoRow label="所属城市" value={matchedCity.city} />

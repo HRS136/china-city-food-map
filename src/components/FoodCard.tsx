@@ -19,8 +19,7 @@ export const FoodCard = memo(function FoodCard({ food, compact = false }: FoodCa
       <Link to={`/food/${food.id}`} className="block focus:outline-none focus:ring-4 focus:ring-red-100">
         <div className="p-3">
           <FoodImage
-            imageUrl={food.imageUrl}
-            name={food.name}
+            food={food}
             className="shadow-md"
             imageClassName="transition duration-500 group-hover:scale-105"
             titleClassName={compact ? 'text-lg' : 'text-2xl'}

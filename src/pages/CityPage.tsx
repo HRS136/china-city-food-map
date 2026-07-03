@@ -6,6 +6,7 @@ import { loadCityById } from '../data/routeLoaders';
 import type { CityFood } from '../data/types';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { preloadFoodImages } from '../utils/foodImage';
 
 export function CityPage() {
   const { cityId = '' } = useParams();
@@ -39,6 +40,10 @@ export function CityPage() {
       ? `探索${city.province}${city.city}的${city.foods.length}道代表美食、地方风味和饮食文化。`
       : '探索中国城市特色美食、地方风味和饮食文化。',
   });
+
+  useEffect(() => {
+    preloadFoodImages(city?.foods ?? []);
+  }, [city]);
 
   if (isLoading) {
     return <DetailLoading />;

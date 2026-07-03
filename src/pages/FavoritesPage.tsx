@@ -6,6 +6,7 @@ import { loadCityById, loadFoodById, type FoodRouteRecord } from '../data/routeL
 import type { CityFood } from '../data/types';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { preloadFoodImages } from '../utils/foodImage';
 
 export function FavoritesPage() {
   const { favoriteCityIds, favoriteFoodIds, toggleCityFavorite, toggleFoodFavorite } =
@@ -45,6 +46,10 @@ export function FavoritesPage() {
       isCurrent = false;
     };
   }, [cityKey, foodKey, favoriteCityIds, favoriteFoodIds]);
+
+  useEffect(() => {
+    preloadFoodImages(favoriteFoods.map(({ food }) => food));
+  }, [favoriteFoods]);
 
   const hasFavorites = favoriteCities.length > 0 || favoriteFoods.length > 0;
 

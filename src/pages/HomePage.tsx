@@ -13,6 +13,7 @@ import {
 } from '../data/provinceLoaders';
 import type { CityFood, Food } from '../data/types';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { preloadFoodImages } from '../utils/foodImage';
 
 const ChinaMap = lazy(() =>
   import('../components/ChinaMap').then((module) => ({ default: module.ChinaMap })),
@@ -138,6 +139,10 @@ export function HomePage() {
       )
       .slice(0, 24);
   }, [filteredCities, keyword, selectedCategory]);
+
+  useEffect(() => {
+    preloadFoodImages(filteredFoods.map(({ food }) => food));
+  }, [filteredFoods]);
 
   const provinceMatches = useMemo(() => {
     if (keyword.length === 0) {
