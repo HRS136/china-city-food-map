@@ -6,7 +6,7 @@ import { loadCityById, loadFoodById, type FoodRouteRecord } from '../data/routeL
 import type { CityFood } from '../data/types';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { preloadFoodImages } from '../utils/foodImage';
+import { preloadFoodImages } from '@/utils/foodImageResolver';
 
 export function FavoritesPage() {
   const { favoriteCityIds, favoriteFoodIds, toggleCityFavorite, toggleFoodFavorite } =

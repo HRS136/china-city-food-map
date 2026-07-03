@@ -6,7 +6,7 @@ import { loadCityById } from '../data/routeLoaders';
 import type { CityFood } from '../data/types';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { preloadFoodImages } from '../utils/foodImage';
+import { preloadFoodImages } from '@/utils/foodImageResolver';
 
 export function CityPage() {
   const { cityId = '' } = useParams();

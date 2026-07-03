@@ -13,7 +13,7 @@ import {
 } from '../data/provinceLoaders';
 import type { CityFood, Food } from '../data/types';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { preloadFoodImages } from '../utils/foodImage';
+import { preloadFoodImages } from '@/utils/foodImageResolver';
 
 const ChinaMap = lazy(() =>
   import('../components/ChinaMap').then((module) => ({ default: module.ChinaMap })),
@@ -214,8 +214,8 @@ export function HomePage() {
             />
           ) : (
             <>
-              <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                {filteredCities.slice(0, 8).map((city) => (
+              <div className="mt-5 grid max-h-[460px] gap-3 overflow-auto pr-1 md:grid-cols-2 xl:grid-cols-4">
+                {filteredCities.map((city) => (
                   <button
                     key={city.id}
                     type="button"
@@ -376,7 +376,7 @@ function ProvinceInsightPanel({
   onSelectCity: (cityId: string) => void;
 }) {
   const rankedCities = useMemo(
-    () => [...cities].sort((left, right) => right.foods.length - left.foods.length).slice(0, 6),
+    () => [...cities].sort((left, right) => right.foods.length - left.foods.length),
     [cities],
   );
 
@@ -415,7 +415,7 @@ function ProvinceInsightPanel({
                 当前区域暂无城市数据。
               </p>
             ) : (
-              <div className="mt-3 space-y-2">
+              <div className="mt-3 max-h-[420px] space-y-2 overflow-auto pr-1">
                 {rankedCities.map((city, index) => (
                   <button
                     key={city.id}

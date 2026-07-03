@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Food } from '../data';
-import { getFoodImage } from '@/utils/foodImage';
+import { getFoodImage } from '@/utils/foodImageResolver';
 
 interface FoodImageProps {
   food: Food;
