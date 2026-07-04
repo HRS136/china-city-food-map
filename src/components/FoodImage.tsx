@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Food } from '../data';
-import { getFoodImage } from '@/utils/foodImageResolver';
+import { getFoodFallbackImage, getFoodImage } from '@/utils/foodImageResolver';
 
 interface FoodImageProps {
   food: Food;
@@ -15,30 +15,37 @@ export function FoodImage({
   imageClassName = '',
   titleClassName = 'text-xl',
 }: FoodImageProps) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const img = getFoodImage(food);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
+  const [src, setSrc] = useState(() => getFoodImage(food));
+  const fallbackImage = getFoodFallbackImage(food);
 
   useEffect(() => {
-    setImageFailed(false);
-  }, [food.id]);
+    setFallbackFailed(false);
+    setSrc(getFoodImage(food));
+  }, [food]);
 
   return (
     <div
       className={`relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-red-700 via-amber-600 to-teal-700 shadow-sm ${className}`}
     >
       <img
-        src={img}
+        src={src}
         alt={food.name}
         loading="lazy"
         decoding="async"
         onError={(event) => {
-          event.currentTarget.removeAttribute('src');
-          setImageFailed(true);
+          if (event.currentTarget.src.endsWith(fallbackImage)) {
+            event.currentTarget.removeAttribute('src');
+            setFallbackFailed(true);
+            return;
+          }
+
+          setSrc(fallbackImage);
         }}
-        style={{ display: imageFailed ? 'none' : undefined }}
+        style={{ display: fallbackFailed ? 'none' : undefined }}
         className={`h-full w-full object-cover ${imageClassName}`}
       />
-      {imageFailed ? (
+      {fallbackFailed ? (
         <div className="absolute inset-0 flex items-center justify-center bg-slate-950/20 px-4 text-center">
           <span className={`font-semibold tracking-normal text-white drop-shadow-sm ${titleClassName}`}>
             {food.name}

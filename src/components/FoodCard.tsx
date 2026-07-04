@@ -2,8 +2,8 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Food } from '../data';
 import { useFavorites } from '../hooks/useFavorites';
-import { getFoodImage } from '@/utils/foodImageResolver';
 import { InfoPill, TagList } from './DetailFields';
+import { FoodImage } from './FoodImage';
 
 interface FoodCardProps {
   food: Food;
@@ -13,21 +13,17 @@ interface FoodCardProps {
 export const FoodCard = memo(function FoodCard({ food, compact = false }: FoodCardProps) {
   const { isFoodFavorite, toggleFoodFavorite } = useFavorites();
   const isFavorite = isFoodFavorite(food.id);
-  const imageUrl = getFoodImage(food);
 
   return (
     <article className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg">
       <Link to={`/food/${food.id}`} className="block focus:outline-none focus:ring-4 focus:ring-red-100">
         <div className="p-3">
-          <div className="relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-red-700 via-amber-600 to-teal-700 shadow-md">
-            <img
-              src={imageUrl}
-              alt={food.name}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-          </div>
+          <FoodImage
+            food={food}
+            className="shadow-md"
+            imageClassName="transition duration-500 group-hover:scale-105"
+            titleClassName={compact ? 'text-lg' : 'text-2xl'}
+          />
         </div>
       </Link>
 

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { InfoPill, InfoRow, TagSection, TextSection } from '../components/DetailFields';
+import { FoodImage } from '../components/FoodImage';
 import { loadFoodById, type FoodRouteRecord } from '../data/routeLoaders';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { getFoodImage, preloadFoodImages } from '@/utils/foodImageResolver';
+import { preloadFoodImages } from '@/utils/foodImageResolver';
 
 export function FoodPage() {
   const { foodId = '' } = useParams();
@@ -74,7 +75,6 @@ export function FoodPage() {
   }
 
   const isFavorite = isFoodFavorite(food.id);
-  const imageUrl = getFoodImage(food);
 
   return (
     <main className="min-h-screen bg-[#f7f2ea] px-4 py-5 text-slate-950 sm:px-6 lg:px-8">
@@ -141,15 +141,7 @@ export function FoodPage() {
             </div>
 
             <aside className="border-t border-slate-200 bg-[#fbf7ef] p-4 sm:p-5 lg:border-l lg:border-t-0">
-              <div className="relative aspect-video overflow-hidden rounded-lg bg-gradient-to-br from-red-700 via-amber-600 to-teal-700 shadow-sm">
-                <img
-                  src={imageUrl}
-                  alt={food.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              <FoodImage food={food} titleClassName="text-2xl" />
 
               <dl className="mt-5 grid gap-3 text-sm">
                 <InfoRow label="所属城市" value={matchedCity.city} />

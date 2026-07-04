@@ -3,6 +3,7 @@ export interface FoodImageResolverInput {
   id: string
   category?: string
   imageUrl?: string
+  imageKeywords?: string[]
 }
 
 export function normalizeSlug(name: string) {
@@ -47,6 +48,24 @@ export function safeEncode(value: string) {
   return encodeURIComponent(value.trim())
 }
 
+function uniqueTerms(terms: string[]) {
+  const seen = new Set<string>()
+
+  return terms
+    .map((term) => term.trim())
+    .filter(Boolean)
+    .filter((term) => {
+      const key = term.toLowerCase()
+
+      if (seen.has(key)) {
+        return false
+      }
+
+      seen.add(key)
+      return true
+    })
+}
+
 export function getFoodImage(food: FoodImageResolverInput) {
   const directImage = food.imageUrl?.trim()
 
@@ -54,20 +73,30 @@ export function getFoodImage(food: FoodImageResolverInput) {
     return directImage
   }
 
-  const name = food.name.trim()
-  const slug = normalizeSlug(name)
+  const queryTerms = uniqueTerms([
+    food.name,
+    food.category ?? "",
+    ...(food.imageKeywords ?? []),
+    "chinese food",
+    "dish",
+  ])
+  const query = queryTerms.map(safeEncode).join(",")
+
+  if (query) {
+    return `https://source.unsplash.com/800x600/?${query}`
+  }
+
+  return `https://source.unsplash.com/800x600/?chinese%20food,dish`
+}
+
+export function getFoodFallbackImage(food: FoodImageResolverInput) {
+  const slug = normalizeSlug(food.name)
 
   if (slug) {
     return `/images/foods/${slug}.jpg`
   }
 
-  const query = safeEncode(name)
-
-  if (query) {
-    return `https://source.unsplash.com/400x300/?${query}`
-  }
-
-  return `https://picsum.photos/400/300?random=${hash(food.id)}`
+  return `/images/foods/food-${hash(food.id)}.jpg`
 }
 
 const preloadedImages = new Set<string>()
