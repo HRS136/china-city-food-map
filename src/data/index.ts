@@ -71,4 +71,12 @@ export const cityFoods: CityFood[] = [
   ...aomen
 ]
 
-export type { Food, CityFood } from "./types"
+export type {
+  CityFood,
+  Food,
+  FoodImageAsset,
+  FoodImageType,
+  FoodKnowledgeNode,
+  FoodRelation,
+  FoodRelationType,
+} from "./types"

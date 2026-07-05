@@ -1,8 +1,9 @@
-import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FoodCard } from '../components/FoodCard';
-import { Header } from '../components/Header';
-import { ALL_PROVINCES } from '../data/provinceRegions';
+import { Suspense, lazy, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react"
+import { Link } from "react-router-dom"
+import { FoodCard } from "../components/FoodCard"
+import { Header } from "../components/Header"
+import { cuisineBrowseGroups, foodMatchesCuisineGroup } from "../data/foodKnowledgeGraph"
+import { ALL_PROVINCES } from "../data/provinceRegions"
 import {
   loadAllProvinceData,
   loadProvinceData,
@@ -10,79 +11,77 @@ import {
   provinceSummaryByName,
   totalCityCount,
   totalFoodCount,
-} from '../data/provinceLoaders';
-import type { CityFood, Food } from '../data/types';
-import { usePageMeta } from '../hooks/usePageMeta';
-import { preloadFoodImages } from '@/utils/foodImageResolver';
+} from "../data/provinceLoaders"
+import type { CityFood, Food } from "../data/types"
+import { usePageMeta } from "../hooks/usePageMeta"
+import { preloadFoodImages } from "@/utils/foodImageResolver"
 
-const ChinaMap = lazy(() =>
-  import('../components/ChinaMap').then((module) => ({ default: module.ChinaMap })),
-);
+const ChinaMap = lazy(() => import("../components/ChinaMap").then((module) => ({ default: module.ChinaMap })))
 
-const DEFAULT_PROVINCE = '北京';
-const DEFAULT_CATEGORY = '全部';
-const PRIMARY_CATEGORIES = ['小吃', '面点', '名菜', '海鲜', '特产', '甜点', '宴席菜'];
+const DEFAULT_PROVINCE = ALL_PROVINCES
+const DEFAULT_CATEGORY = "全部"
+const DEFAULT_CUISINE = "all"
+const PRIMARY_CATEGORIES = ["小吃", "面点", "名菜", "海鲜", "特产", "甜点", "宴席菜"]
 
 interface FoodWithCity {
-  city: CityFood;
-  food: Food;
+  city: CityFood
+  food: Food
 }
 
 export function HomePage() {
-  const [selectedProvince, setSelectedProvince] = useState(DEFAULT_PROVINCE);
-  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
-  const [searchTerm, setSearchTerm] = useState('');
-  const deferredSearchTerm = useDeferredValue(searchTerm);
-  const [cities, setCities] = useState<CityFood[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeCityId, setActiveCityId] = useState('');
-  const keyword = deferredSearchTerm.trim().toLowerCase();
-  const isGlobalSearch = keyword.length > 0;
-  const shouldLoadAll = selectedProvince === ALL_PROVINCES || isGlobalSearch;
+  const [selectedProvince, setSelectedProvince] = useState(DEFAULT_PROVINCE)
+  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY)
+  const [selectedCuisine, setSelectedCuisine] = useState(DEFAULT_CUISINE)
+  const [searchTerm, setSearchTerm] = useState("")
+  const deferredSearchTerm = useDeferredValue(searchTerm)
+  const [cities, setCities] = useState<CityFood[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [activeCityId, setActiveCityId] = useState("")
+  const keyword = deferredSearchTerm.trim().toLowerCase()
+  const isGlobalSearch = keyword.length > 0
+  const shouldLoadAll = selectedProvince === ALL_PROVINCES || isGlobalSearch
 
   usePageMeta({
     title:
       selectedProvince === ALL_PROVINCES || isGlobalSearch
-        ? '中国城市美食地图'
+        ? "中国城市美食地图"
         : `${selectedProvince}美食地图`,
     description:
       selectedProvince === ALL_PROVINCES || isGlobalSearch
-        ? '探索中国337个城市的代表美食、地方风味和饮食文化。'
+        ? "探索中国337个城市的代表美食、地方风味、菜系分类和美食知识图谱。"
         : `探索${selectedProvince}各城市代表美食、热门城市和地方饮食文化。`,
-  });
+  })
 
   useEffect(() => {
-    let isCurrent = true;
+    let isCurrent = true
 
     async function loadCities() {
-      setIsLoading(true);
+      setIsLoading(true)
 
       try {
-        const nextCities = shouldLoadAll
-          ? await loadAllProvinceData()
-          : await loadProvinceData(selectedProvince);
+        const nextCities = shouldLoadAll ? await loadAllProvinceData() : await loadProvinceData(selectedProvince)
 
         if (isCurrent) {
-          setCities(nextCities);
+          setCities(nextCities)
         }
       } finally {
         if (isCurrent) {
-          setIsLoading(false);
+          setIsLoading(false)
         }
       }
     }
 
-    loadCities();
+    loadCities()
 
     return () => {
-      isCurrent = false;
-    };
-  }, [selectedProvince, shouldLoadAll]);
+      isCurrent = false
+    }
+  }, [selectedProvince, shouldLoadAll])
 
   const categories = useMemo(() => {
-    const dynamicCategories = cities.flatMap((city) => city.foods.map((food) => food.category));
-    return [DEFAULT_CATEGORY, ...Array.from(new Set([...PRIMARY_CATEGORIES, ...dynamicCategories]))];
-  }, [cities]);
+    const dynamicCategories = cities.flatMap((city) => city.foods.map((food) => food.category))
+    return [DEFAULT_CATEGORY, ...Array.from(new Set([...PRIMARY_CATEGORIES, ...dynamicCategories]))]
+  }, [cities])
 
   const filteredCities = useMemo(() => {
     return cities.filter((city) => {
@@ -90,79 +89,87 @@ export function HomePage() {
         city.province,
         city.city,
         city.adminType,
-        ...city.foods.flatMap((food) => [food.name, food.englishName ?? '', food.category]),
+        ...city.foods.flatMap((food) => [
+          food.name,
+          food.englishName ?? "",
+          food.category,
+          food.taste ?? "",
+          ...(food.imageKeywords ?? []),
+        ]),
       ]
-        .join(' ')
-        .toLowerCase();
-      const matchesSearch = keyword.length === 0 || citySearchText.includes(keyword);
+        .join(" ")
+        .toLowerCase()
+      const matchesSearch = keyword.length === 0 || citySearchText.includes(keyword)
       const matchesCategory =
-        selectedCategory === DEFAULT_CATEGORY ||
-        city.foods.some((food) => food.category === selectedCategory);
+        selectedCategory === DEFAULT_CATEGORY || city.foods.some((food) => food.category === selectedCategory)
+      const matchesCuisine =
+        selectedCuisine === DEFAULT_CUISINE || city.foods.some((food) => foodMatchesCuisineGroup(food, selectedCuisine))
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [cities, keyword, selectedCategory]);
+      return matchesSearch && matchesCategory && matchesCuisine
+    })
+  }, [cities, keyword, selectedCategory, selectedCuisine])
 
   const activeCity = useMemo(
     () => filteredCities.find((city) => city.id === activeCityId) ?? filteredCities[0],
     [activeCityId, filteredCities],
-  );
+  )
 
   useEffect(() => {
-    setActiveCityId('');
-  }, [selectedProvince, selectedCategory, keyword]);
+    setActiveCityId("")
+  }, [selectedProvince, selectedCategory, selectedCuisine, keyword])
 
   const filteredFoods = useMemo<FoodWithCity[]>(() => {
     return filteredCities
       .flatMap((city) =>
         city.foods
           .filter((food) => selectedCategory === DEFAULT_CATEGORY || food.category === selectedCategory)
+          .filter((food) => selectedCuisine === DEFAULT_CUISINE || foodMatchesCuisineGroup(food, selectedCuisine))
           .filter((food) => {
             if (keyword.length === 0) {
-              return true;
+              return true
             }
 
             return [
               city.province,
               city.city,
               food.name,
-              food.englishName ?? '',
+              food.englishName ?? "",
               food.category,
-              food.taste ?? '',
+              food.taste ?? "",
               ...(food.ingredients ?? []),
+              ...(food.imageKeywords ?? []),
             ]
-              .join(' ')
+              .join(" ")
               .toLowerCase()
-              .includes(keyword);
+              .includes(keyword)
           })
           .map((food) => ({ city, food })),
       )
-      .slice(0, 24);
-  }, [filteredCities, keyword, selectedCategory]);
+      .slice(0, 24)
+  }, [filteredCities, keyword, selectedCategory, selectedCuisine])
 
   useEffect(() => {
-    preloadFoodImages(filteredFoods.map(({ food }) => food));
-  }, [filteredFoods]);
+    preloadFoodImages(filteredFoods.map(({ food }) => food))
+  }, [filteredFoods])
 
   const provinceMatches = useMemo(() => {
     if (keyword.length === 0) {
-      return provinceSummaries;
+      return provinceSummaries
     }
 
     return provinceSummaries.filter((summary) =>
-      [summary.province, summary.geoName, summary.provinceId].join(' ').toLowerCase().includes(keyword),
-    );
-  }, [keyword]);
+      [summary.province, summary.geoName, summary.provinceId].join(" ").toLowerCase().includes(keyword),
+    )
+  }, [keyword])
 
   const selectedSummary =
-    selectedProvince === ALL_PROVINCES || isGlobalSearch
-      ? undefined
-      : provinceSummaryByName.get(selectedProvince);
+    selectedProvince === ALL_PROVINCES || isGlobalSearch ? undefined : provinceSummaryByName.get(selectedProvince)
 
   const handleProvinceChange = useCallback((province: string) => {
-    setSelectedProvince(province);
-    setSelectedCategory(DEFAULT_CATEGORY);
-  }, []);
+    setSelectedProvince(province)
+    setSelectedCategory(DEFAULT_CATEGORY)
+    setSelectedCuisine(DEFAULT_CUISINE)
+  }, [])
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,#fff7ed_0,#f7f2ea_34%,#f4efe8_100%)] text-slate-950">
@@ -175,8 +182,10 @@ export function HomePage() {
             provinceMatches={provinceMatches}
             searchTerm={searchTerm}
             selectedCategory={selectedCategory}
+            selectedCuisine={selectedCuisine}
             selectedProvince={selectedProvince}
             onCategoryChange={setSelectedCategory}
+            onCuisineChange={setSelectedCuisine}
             onProvinceChange={handleProvinceChange}
             onSearchTermChange={setSearchTerm}
           />
@@ -199,19 +208,12 @@ export function HomePage() {
         </section>
 
         <section className="mt-5 rounded-xl border border-white/70 bg-white/90 p-4 shadow-sm backdrop-blur sm:p-5">
-          <Breadcrumb
-            activeCity={activeCity}
-            isGlobalSearch={isGlobalSearch}
-            selectedProvince={selectedProvince}
-          />
+          <Breadcrumb activeCity={activeCity} isGlobalSearch={isGlobalSearch} selectedProvince={selectedProvince} />
 
           {isLoading ? (
             <ContentSkeleton />
           ) : filteredCities.length === 0 ? (
-            <EmptyState
-              title="暂无匹配数据"
-              description="换一个省份、城市或美食关键词试试。港澳台区域已接入地图，数据可在后续补充。"
-            />
+            <EmptyState title="暂无匹配数据" description="换一个省份、菜系、城市或美食关键词试试。" />
           ) : (
             <>
               <div className="mt-5 grid max-h-[460px] gap-3 overflow-auto pr-1 md:grid-cols-2 xl:grid-cols-4">
@@ -222,8 +224,8 @@ export function HomePage() {
                     onClick={() => setActiveCityId(city.id)}
                     className={`rounded-xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
                       city.id === activeCity?.id
-                        ? 'border-red-500 bg-red-50 text-red-950'
-                        : 'border-slate-200 bg-white text-slate-800 hover:border-orange-200'
+                        ? "border-red-500 bg-red-50 text-red-950"
+                        : "border-slate-200 bg-white text-slate-800 hover:border-orange-200"
                     }`}
                   >
                     <span className="text-sm font-semibold">{city.city}</span>
@@ -237,9 +239,7 @@ export function HomePage() {
               <div className="mt-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <h2 className="text-xl font-semibold text-slate-950">热门美食</h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    当前筛选下展示 {filteredFoods.length} 道代表美食
-                  </p>
+                  <p className="mt-1 text-sm text-slate-500">当前筛选下展示 {filteredFoods.length} 道代表美食</p>
                 </div>
                 {activeCity ? (
                   <Link
@@ -252,7 +252,7 @@ export function HomePage() {
               </div>
 
               {filteredFoods.length === 0 ? (
-                <EmptyState title="没有匹配的美食" description="可以清空分类筛选，或尝试更宽泛的关键词。" />
+                <EmptyState title="没有匹配的美食" description="可以清空分类或菜系筛选，或尝试更宽泛的关键词。" />
               ) : (
                 <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {filteredFoods.map(({ food }) => (
@@ -265,7 +265,7 @@ export function HomePage() {
         </section>
       </div>
     </main>
-  );
+  )
 }
 
 function DashboardSidebar({
@@ -273,19 +273,23 @@ function DashboardSidebar({
   provinceMatches,
   searchTerm,
   selectedCategory,
+  selectedCuisine,
   selectedProvince,
   onCategoryChange,
+  onCuisineChange,
   onProvinceChange,
   onSearchTermChange,
 }: {
-  categories: string[];
-  provinceMatches: typeof provinceSummaries;
-  searchTerm: string;
-  selectedCategory: string;
-  selectedProvince: string;
-  onCategoryChange: (category: string) => void;
-  onProvinceChange: (province: string) => void;
-  onSearchTermChange: (value: string) => void;
+  categories: string[]
+  provinceMatches: typeof provinceSummaries
+  searchTerm: string
+  selectedCategory: string
+  selectedCuisine: string
+  selectedProvince: string
+  onCategoryChange: (category: string) => void
+  onCuisineChange: (cuisine: string) => void
+  onProvinceChange: (province: string) => void
+  onSearchTermChange: (value: string) => void
 }) {
   return (
     <aside className="rounded-xl border border-white/70 bg-white/90 p-4 shadow-sm backdrop-blur lg:sticky lg:top-5 lg:self-start">
@@ -299,7 +303,7 @@ function DashboardSidebar({
         <input
           value={searchTerm}
           onChange={(event) => onSearchTermChange(event.target.value)}
-          placeholder="搜索省份、城市或美食"
+          placeholder="搜索省份、城市、菜名或别名"
           className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-red-400 focus:bg-white focus:ring-4 focus:ring-red-100"
         />
       </label>
@@ -319,6 +323,26 @@ function DashboardSidebar({
         </select>
       </label>
 
+      <section className="mt-5">
+        <h3 className="text-sm font-semibold text-slate-800">菜系浏览</h3>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {cuisineBrowseGroups.map((group) => (
+            <button
+              key={group.id}
+              type="button"
+              onClick={() => onCuisineChange(group.id)}
+              className={`rounded-xl border px-3 py-2 text-left text-sm transition ${
+                selectedCuisine === group.id
+                  ? "border-red-500 bg-red-50 text-red-800 shadow-sm"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:bg-orange-50"
+              }`}
+            >
+              {group.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <div className="mt-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-800">省级区域</h3>
@@ -327,8 +351,8 @@ function DashboardSidebar({
             onClick={() => onProvinceChange(ALL_PROVINCES)}
             className={`rounded-full px-3 py-1 text-xs font-medium transition ${
               selectedProvince === ALL_PROVINCES
-                ? 'bg-slate-950 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? "bg-slate-950 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
             全国
@@ -342,8 +366,8 @@ function DashboardSidebar({
               onClick={() => onProvinceChange(summary.province)}
               className={`rounded-xl border px-3 py-2 text-left text-sm transition ${
                 selectedProvince === summary.province
-                  ? 'border-red-500 bg-red-50 text-red-800 shadow-sm'
-                  : 'border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:bg-orange-50'
+                  ? "border-red-500 bg-red-50 text-red-800 shadow-sm"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:bg-orange-50"
               }`}
             >
               <span className="block font-medium">{summary.province}</span>
@@ -355,7 +379,7 @@ function DashboardSidebar({
         </div>
       </div>
     </aside>
-  );
+  )
 }
 
 function ProvinceInsightPanel({
@@ -367,28 +391,21 @@ function ProvinceInsightPanel({
   summary,
   onSelectCity,
 }: {
-  activeCity?: CityFood;
-  cities: CityFood[];
-  isLoading: boolean;
-  isGlobalSearch: boolean;
-  selectedProvince: string;
-  summary?: ReturnType<typeof provinceSummaryByName.get>;
-  onSelectCity: (cityId: string) => void;
+  activeCity?: CityFood
+  cities: CityFood[]
+  isLoading: boolean
+  isGlobalSearch: boolean
+  selectedProvince: string
+  summary?: ReturnType<typeof provinceSummaryByName.get>
+  onSelectCity: (cityId: string) => void
 }) {
-  const rankedCities = useMemo(
-    () => [...cities].sort((left, right) => right.foods.length - left.foods.length),
-    [cities],
-  );
+  const rankedCities = useMemo(() => [...cities].sort((left, right) => right.foods.length - left.foods.length), [cities])
 
   return (
     <aside className="rounded-xl border border-white/70 bg-white/90 p-4 shadow-sm backdrop-blur lg:col-span-2 xl:sticky xl:top-5 xl:col-span-1 xl:self-start">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-700">Insight</p>
       <h2 className="mt-2 text-xl font-semibold text-slate-950">
-        {isGlobalSearch
-          ? '全局搜索结果'
-          : selectedProvince === ALL_PROVINCES
-            ? '全国概览'
-            : `${selectedProvince}详情`}
+        {isGlobalSearch ? "全局搜索结果" : selectedProvince === ALL_PROVINCES ? "全国概览" : `${selectedProvince}详情`}
       </h2>
 
       {isLoading ? (
@@ -401,19 +418,13 @@ function ProvinceInsightPanel({
         <>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <StatTile label="城市" value={summary?.cityCount ?? cities.length} />
-            <StatTile
-              label="美食"
-              value={summary?.foodCount ?? cities.reduce((sum, city) => sum + city.foods.length, 0)}
-              accent
-            />
+            <StatTile label="美食" value={summary?.foodCount ?? cities.reduce((sum, city) => sum + city.foods.length, 0)} accent />
           </div>
 
           <section className="mt-5">
             <h3 className="text-sm font-semibold text-slate-800">Top Cities</h3>
             {rankedCities.length === 0 ? (
-                <p className="mt-3 rounded-xl bg-slate-50 px-4 py-6 text-sm text-slate-500">
-                当前区域暂无城市数据。
-              </p>
+              <p className="mt-3 rounded-xl bg-slate-50 px-4 py-6 text-sm text-slate-500">当前区域暂无城市数据。</p>
             ) : (
               <div className="mt-3 max-h-[420px] space-y-2 overflow-auto pr-1">
                 {rankedCities.map((city, index) => (
@@ -422,21 +433,15 @@ function ProvinceInsightPanel({
                     type="button"
                     onClick={() => onSelectCity(city.id)}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition hover:-translate-y-0.5 hover:shadow-sm ${
-                      activeCity?.id === city.id
-                        ? 'border-red-500 bg-red-50'
-                        : 'border-slate-200 bg-white hover:border-orange-200'
+                      activeCity?.id === city.id ? "border-red-500 bg-red-50" : "border-slate-200 bg-white hover:border-orange-200"
                     }`}
                   >
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950 text-sm font-semibold text-white">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-slate-900">
-                        {city.city}
-                      </span>
-                      <span className="mt-0.5 block text-xs text-slate-500">
-                        {city.foods.length} 道代表美食
-                      </span>
+                      <span className="block truncate text-sm font-semibold text-slate-900">{city.city}</span>
+                      <span className="mt-0.5 block text-xs text-slate-500">{city.foods.length} 道代表美食</span>
                     </span>
                   </button>
                 ))}
@@ -456,7 +461,7 @@ function ProvinceInsightPanel({
         </>
       )}
     </aside>
-  );
+  )
 }
 
 function Breadcrumb({
@@ -464,16 +469,16 @@ function Breadcrumb({
   isGlobalSearch,
   selectedProvince,
 }: {
-  activeCity?: CityFood;
-  isGlobalSearch: boolean;
-  selectedProvince: string;
+  activeCity?: CityFood
+  isGlobalSearch: boolean
+  selectedProvince: string
 }) {
   return (
     <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
       <span className="font-medium text-slate-900">中国</span>
       <span>/</span>
       <span className="font-medium text-red-700">
-        {isGlobalSearch ? '全局搜索' : selectedProvince === ALL_PROVINCES ? '全国' : selectedProvince}
+        {isGlobalSearch ? "全局搜索" : selectedProvince === ALL_PROVINCES ? "全国" : selectedProvince}
       </span>
       {activeCity ? (
         <>
@@ -482,20 +487,16 @@ function Breadcrumb({
         </>
       ) : null}
     </nav>
-  );
+  )
 }
 
 function StatTile({ label, value, accent = false }: { label: string; value: number; accent?: boolean }) {
   return (
-    <div
-      className={`rounded-xl px-4 py-3 ${
-        accent ? 'bg-red-700 text-white' : 'bg-slate-100 text-slate-950'
-      }`}
-    >
-      <p className={accent ? 'text-xs text-red-50' : 'text-xs text-slate-500'}>{label}</p>
+    <div className={`rounded-xl px-4 py-3 ${accent ? "bg-red-700 text-white" : "bg-slate-100 text-slate-950"}`}>
+      <p className={accent ? "text-xs text-red-50" : "text-xs text-slate-500"}>{label}</p>
       <p className="mt-1 text-2xl font-semibold">{value}</p>
     </div>
-  );
+  )
 }
 
 function MapSkeleton() {
@@ -503,7 +504,7 @@ function MapSkeleton() {
     <section className="rounded-xl border border-white/70 bg-white/90 p-4 shadow-sm">
       <div className="h-[360px] animate-pulse rounded-xl bg-slate-100 md:h-[460px] xl:h-[590px]" />
     </section>
-  );
+  )
 }
 
 function ContentSkeleton() {
@@ -520,11 +521,11 @@ function ContentSkeleton() {
         ))}
       </div>
     </div>
-  );
+  )
 }
 
 function SkeletonLine() {
-  return <div className="h-16 animate-pulse rounded-xl bg-slate-100" />;
+  return <div className="h-16 animate-pulse rounded-xl bg-slate-100" />
 }
 
 function EmptyState({ title, description }: { title: string; description: string }) {
@@ -533,5 +534,5 @@ function EmptyState({ title, description }: { title: string; description: string
       <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
       <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-500">{description}</p>
     </div>
-  );
+  )
 }
