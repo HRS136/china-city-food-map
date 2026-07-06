@@ -5,7 +5,7 @@ interface PageMeta {
   description: string
 }
 
-const SITE_NAME = "中国城市美食地图"
+const SITE_NAME = "中国城市美食图谱"
 
 export function usePageMeta({ description, title }: PageMeta) {
   useEffect(() => {

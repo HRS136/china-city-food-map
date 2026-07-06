@@ -29,13 +29,13 @@ export default App;
 
 function AppLoading() {
   return (
-    <main className="min-h-screen bg-[#f7f2ea] px-4 py-6 text-slate-950">
+    <main className="cyber-page px-4 py-6">
       <div className="mx-auto max-w-7xl">
-        <div className="h-24 animate-pulse rounded-2xl border border-white/70 bg-white/70 shadow-sm" />
+        <div className="h-24 animate-pulse rounded-2xl border border-orange-300/18 bg-orange-100/10 shadow-glow-gold" />
         <div className="mt-5 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)_320px]">
-          <div className="h-96 animate-pulse rounded-2xl border border-white/70 bg-white/70 shadow-sm" />
-          <div className="h-96 animate-pulse rounded-2xl border border-white/70 bg-white/70 shadow-sm" />
-          <div className="h-96 animate-pulse rounded-2xl border border-white/70 bg-white/70 shadow-sm" />
+          <div className="h-96 animate-pulse rounded-2xl border border-orange-300/18 bg-orange-100/10 shadow-glow-gold" />
+          <div className="h-96 animate-pulse rounded-2xl border border-orange-300/18 bg-orange-100/10 shadow-glow-gold" />
+          <div className="h-96 animate-pulse rounded-2xl border border-orange-300/18 bg-orange-100/10 shadow-glow-gold" />
         </div>
       </div>
     </main>

@@ -3,27 +3,64 @@
 @tailwind utilities;
 
 :root {
-  color: #172026;
-  background: #f6f3ee;
+  color: #fff7ed;
+  background: #07070b;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  background: #07070b;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 45, 45, 0.28), transparent 28rem),
+    radial-gradient(circle at 86% 14%, rgba(255, 209, 102, 0.22), transparent 24rem),
+    radial-gradient(circle at 54% 88%, rgba(255, 122, 24, 0.18), transparent 28rem),
+    linear-gradient(135deg, #05050a 0%, #13070a 42%, #111827 100%);
+}
+
+body::before {
+  pointer-events: none;
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(rgba(255, 209, 102, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 209, 102, 0.055) 1px, transparent 1px),
+    repeating-linear-gradient(135deg, transparent 0 18px, rgba(255, 209, 102, 0.035) 18px 20px, transparent 20px 38px);
+  background-size: 42px 42px, 42px 42px, 120px 120px;
+  mask-image: radial-gradient(circle at center, black, transparent 78%);
+}
+
+body::after {
+  pointer-events: none;
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.18;
+  background:
+    linear-gradient(transparent 50%, rgba(255, 255, 255, 0.06) 51%, transparent 52%),
+    radial-gradient(circle at 50% 0%, rgba(255, 122, 24, 0.2), transparent 34rem);
+  background-size: 100% 7px, auto;
 }
 
 main {
-  animation: page-rise 320ms ease-out both;
+  animation: page-rise 420ms ease-out both;
 }
 
 ::selection {
-  background: #fed7aa;
-  color: #7f1d1d;
+  background: #ff7a18;
+  color: #07070b;
 }
 
 ::-webkit-scrollbar {
@@ -31,27 +68,221 @@ main {
   height: 10px;
 }
 
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.7);
+}
+
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: linear-gradient(180deg, #ffd166, #ff7a18, #ff2d2d);
   border: 3px solid transparent;
   border-radius: 999px;
   background-clip: content-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #f97316;
-  border: 3px solid transparent;
-  background-clip: content-box;
+@layer components {
+  .cyber-page-bg {
+    @apply min-h-screen bg-transparent text-orange-50;
+  }
+
+  .cyber-page {
+    @apply min-h-screen bg-transparent text-orange-50;
+  }
+
+  .cyber-shell {
+    @apply relative mx-auto flex min-h-screen w-full flex-col px-4 py-5 sm:px-6 lg:px-8;
+  }
+
+  .cyber-panel {
+    @apply rounded-2xl border border-orange-300/20 bg-slate-950/60 shadow-glass backdrop-blur-xl;
+  }
+
+  .glass-panel {
+    @apply rounded-2xl border border-orange-300/20 bg-slate-950/60 shadow-glass backdrop-blur-xl;
+  }
+
+  .cyber-panel-soft {
+    @apply rounded-2xl border border-orange-200/20 bg-slate-950/40 shadow-glass backdrop-blur-xl;
+  }
+
+  .cyber-grid-panel {
+    @apply relative overflow-hidden rounded-2xl border border-orange-300/20 bg-slate-950/60 shadow-glass backdrop-blur-xl;
+  }
+
+  .neon-panel {
+    @apply relative overflow-hidden rounded-2xl border border-cyber-gold/30 bg-slate-950/60 shadow-glow backdrop-blur-xl;
+  }
+
+  .cyber-section {
+    @apply mt-6 sm:mt-8;
+  }
+
+  .section-header-cyber {
+    @apply relative z-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+  }
+
+  .explore-card {
+    @apply relative overflow-hidden rounded-2xl border border-orange-300/20 bg-slate-950/50 p-5 text-orange-50 shadow-glass backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-cyber-gold/70 hover:shadow-glow-gold;
+  }
+
+  .explore-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 0%, rgba(255, 209, 102, 0.16), transparent 32%),
+      linear-gradient(135deg, rgba(127, 29, 29, 0.16), transparent 52%);
+    opacity: 0.75;
+  }
+
+  .explore-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .micro-panel {
+    @apply rounded-2xl border border-orange-300/15 bg-slate-950/40 p-4 text-orange-50 shadow-sm backdrop-blur;
+  }
+
+  .stage-badge {
+    @apply inline-flex items-center rounded-full border border-cyber-gold/35 bg-amber-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-cyber-gold shadow-glow-gold;
+  }
+
+  .cyber-grid-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 209, 102, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 209, 102, 0.08) 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.4;
+    mask-image: radial-gradient(circle at center, black, transparent 72%);
+  }
+
+  .cyber-title {
+    @apply bg-gradient-to-r from-orange-100 via-cyber-gold to-cyber-orange bg-clip-text font-semibold tracking-normal text-transparent drop-shadow;
+    text-shadow: 0 0 28px rgba(255, 122, 24, 0.18);
+  }
+
+  .section-title-cyber {
+    @apply bg-gradient-to-r from-orange-100 via-cyber-gold to-cyber-orange bg-clip-text font-semibold tracking-normal text-transparent drop-shadow;
+    text-shadow: 0 0 28px rgba(255, 122, 24, 0.18);
+  }
+
+  .section-subtitle-cyber {
+    @apply text-sm leading-7 text-orange-50/70;
+  }
+
+  .cyber-kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.24em] text-cyber-gold;
+  }
+
+  .neon-chip {
+    @apply rounded-full border border-orange-300/30 bg-slate-950/50 px-3 py-1 text-xs font-medium text-orange-100 shadow-glow-gold backdrop-blur transition hover:border-orange-200 hover:text-white;
+  }
+
+  .city-chip {
+    @apply rounded-2xl border border-orange-300/20 bg-slate-950/50 p-4 text-left text-orange-50 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-cyber-gold/70 hover:bg-orange-950/30 hover:shadow-glow-gold;
+  }
+
+  .city-chip-active {
+    @apply border-cyber-orange bg-gradient-to-br from-red-600/80 via-orange-600/60 to-amber-400/40 text-white shadow-glow;
+  }
+
+  .cyber-button {
+    @apply rounded-xl border border-orange-300/25 bg-slate-950/60 px-4 py-2 text-sm font-medium text-orange-50 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-cyber-gold hover:bg-orange-950/50 hover:shadow-glow-gold;
+  }
+
+  .neon-button {
+    @apply rounded-xl border border-orange-300/25 bg-slate-950/60 px-4 py-2 text-sm font-medium text-orange-50 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-cyber-gold hover:bg-orange-950/50 hover:shadow-glow-gold;
+  }
+
+  .cyber-button-active {
+    @apply border-cyber-orange bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-glow;
+  }
+
+  .neon-button-active {
+    @apply border-cyber-orange bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-glow;
+  }
+
+  .stat-card {
+    @apply relative overflow-hidden rounded-2xl border border-orange-300/20 bg-white/10 px-4 py-3 text-orange-50 shadow-glow-gold backdrop-blur-xl;
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+    animation: shimmer 4.2s linear infinite;
+  }
+
+  .food-card-cyber {
+    @apply overflow-hidden rounded-2xl border border-orange-300/20 bg-slate-950/60 shadow-glass backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-cyber-gold/70 hover:shadow-glow;
+  }
+
+  .graph-card {
+    @apply rounded-2xl border border-orange-300/20 bg-slate-950/50 p-4 text-orange-50 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-cyber-gold hover:shadow-glow-gold;
+  }
+
+  .graph-node-card {
+    background-image:
+      radial-gradient(circle at 18% 18%, rgba(255, 209, 102, 0.14), transparent 28%),
+      linear-gradient(135deg, rgba(127, 29, 29, 0.2), rgba(15, 23, 42, 0.48));
+  }
+
+  .empty-state-panel {
+    @apply rounded-2xl border border-dashed border-orange-300/25 bg-slate-950/40 px-5 py-10 text-center text-sm leading-6 text-orange-50/60 shadow-glass backdrop-blur;
+  }
+
+  .guochao-corner {
+    pointer-events: none;
+    position: absolute;
+    width: 82px;
+    height: 82px;
+    opacity: 0.32;
+    background:
+      linear-gradient(90deg, #ffd166 2px, transparent 2px) 0 0 / 18px 18px,
+      linear-gradient(#ffd166 2px, transparent 2px) 0 0 / 18px 18px;
+    mask-image: linear-gradient(135deg, black, transparent 72%);
+  }
+
+  .guochao-corner-left {
+    left: 12px;
+    top: 12px;
+  }
+
+  .seal-mark {
+    @apply inline-flex h-10 w-10 items-center justify-center rounded-lg border border-cyber-gold/40 bg-red-600/20 text-xs font-semibold text-cyber-gold shadow-glow-gold;
+  }
+
+  .ornament-line {
+    @apply h-px flex-1 bg-gradient-to-r from-cyber-gold/70 via-orange-400/30 to-transparent;
+  }
 }
 
 @keyframes page-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
   }
 }

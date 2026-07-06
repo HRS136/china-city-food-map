@@ -1,1 +1,1 @@
-export type { CityFood, Food } from './data';
+export type { CityFood, Food } from './data/types';

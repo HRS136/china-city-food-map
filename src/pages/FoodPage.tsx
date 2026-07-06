@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
+import { EmptyStatePanel, MiniStat, SectionHeader } from "../components/CyberUI"
 import { InfoPill, InfoRow, TagSection, TextSection } from "../components/DetailFields"
 import { FoodImageGallery } from "../components/FoodImageGallery"
 import {
@@ -8,6 +9,7 @@ import {
   type RelatedFoodPreview,
 } from "../data/foodKnowledgeGraph"
 import { loadFoodById, type FoodRouteRecord } from "../data/routeLoaders"
+import type { FoodKnowledgeNode } from "../data/types"
 import { useFavorites } from "../hooks/useFavorites"
 import { usePageMeta } from "../hooks/usePageMeta"
 import { preloadFoodImages } from "@/utils/foodImageResolver"
@@ -22,13 +24,18 @@ export function FoodPage() {
   const { foodId = "" } = useParams()
   const { isFoodFavorite, toggleFoodFavorite } = useFavorites()
   const [record, setRecord] = useState<FoodRouteRecord>()
+  const [knowledgeNode, setKnowledgeNode] = useState<FoodKnowledgeNode>()
+  const [relatedFoods, setRelatedFoods] = useState<RelatedFoodPreview[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isGraphLoading, setIsGraphLoading] = useState(false)
 
   useEffect(() => {
     let isCurrent = true
 
     async function loadFood() {
       setIsLoading(true)
+      setKnowledgeNode(undefined)
+      setRelatedFoods([])
       const nextRecord = await loadFoodById(foodId)
 
       if (isCurrent) {
@@ -46,8 +53,35 @@ export function FoodPage() {
 
   const matchedCity = record?.city
   const food = record?.food
-  const knowledgeNode = useMemo(() => (food ? getFoodKnowledgeNode(food.id) : undefined), [food])
-  const relatedFoods = useMemo(() => (food ? getRelatedFoodPreviews(food.id, 8) : []), [food])
+
+  useEffect(() => {
+    if (!food) {
+      return
+    }
+
+    let isCurrent = true
+    const currentFood = food
+
+    async function loadGraph() {
+      setIsGraphLoading(true)
+      const [nextNode, nextRelatedFoods] = await Promise.all([
+        getFoodKnowledgeNode(currentFood.id),
+        getRelatedFoodPreviews(currentFood.id, 8),
+      ])
+
+      if (isCurrent) {
+        setKnowledgeNode(nextNode)
+        setRelatedFoods(nextRelatedFoods)
+        setIsGraphLoading(false)
+      }
+    }
+
+    loadGraph()
+
+    return () => {
+      isCurrent = false
+    }
+  }, [food])
 
   usePageMeta({
     title: food ? `${food.name}美食百科` : "美食百科",
@@ -67,26 +101,14 @@ export function FoodPage() {
 
   if (!matchedCity || !food) {
     return (
-      <main className="min-h-screen bg-[#f7f2ea] px-4 py-8 text-slate-950 sm:px-6 lg:px-8">
-        <section className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-          <p className="text-sm font-semibold text-red-700">Food Not Found</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-normal">未找到该美食</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            当前地址没有匹配到已收录的美食数据，可以返回首页继续搜索和筛选。
-          </p>
+      <main className="cyber-page px-4 py-8 sm:px-6 lg:px-8">
+        <section className="glass-panel mx-auto max-w-3xl p-6 text-center">
+          <p className="cyber-kicker">Food Not Found</p>
+          <h1 className="section-title-cyber mt-2 text-3xl">未找到该美食</h1>
+          <p className="section-subtitle-cyber mt-3">当前地址没有匹配到已收录的美食数据，可以返回首页继续搜索和筛选。</p>
           <div className="mt-6 flex justify-center gap-2">
-            <Link
-              to="/"
-              className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
-            >
-              返回首页
-            </Link>
-            <Link
-              to="/favorites"
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300"
-            >
-              我的收藏
-            </Link>
+            <Link to="/" className="neon-button neon-button-active">返回首页</Link>
+            <Link to="/favorites" className="neon-button">我的收藏</Link>
           </div>
         </section>
       </main>
@@ -97,67 +119,48 @@ export function FoodPage() {
   const aliases = knowledgeNode?.aliases.filter((alias) => alias !== food.id) ?? []
 
   return (
-    <main className="min-h-screen bg-[#f7f2ea] px-4 py-5 text-slate-950 sm:px-6 lg:px-8">
+    <main className="cyber-page px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-wrap gap-2">
-          <Link
-            to={`/city/${matchedCity.id}`}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-950"
-          >
-            返回城市详情
-          </Link>
-          <Link
-            to="/"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-950"
-          >
-            返回首页
-          </Link>
-          <Link
-            to="/favorites"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:text-slate-950"
-          >
-            我的收藏
-          </Link>
+          <Link to={`/city/${matchedCity.id}`} className="neon-button">返回城市详情</Link>
+          <Link to="/" className="neon-button">返回首页</Link>
+          <Link to="/favorites" className="neon-button">我的收藏</Link>
         </div>
 
-        <section className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <div className="p-4 sm:p-5">
-              <nav className="text-sm text-slate-500">
-                中国 / <span className="font-medium text-red-700">{matchedCity.province}</span> /{" "}
-                <Link to={`/city/${matchedCity.id}`} className="font-medium text-slate-900 hover:text-red-700">
+        <section className="neon-panel mt-5 overflow-hidden">
+          <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_430px]">
+            <div className="relative p-4 sm:p-6">
+              <div className="guochao-corner guochao-corner-left" />
+              <nav className="text-sm text-orange-100/58">
+                中国 / <span className="font-medium text-cyber-gold">{matchedCity.province}</span> /{" "}
+                <Link to={`/city/${matchedCity.id}`} className="font-medium text-orange-50 hover:text-cyber-gold">
                   {matchedCity.city}
                 </Link>{" "}
-                / <span className="font-medium text-slate-900">{food.name}</span>
+                / <span className="font-medium text-orange-50">{food.name}</span>
               </nav>
 
-              <p className="mt-5 text-sm font-semibold text-red-700">
-                {matchedCity.province} · {matchedCity.city} · Food Knowledge Graph
-              </p>
-              <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <h1 className="text-3xl font-semibold tracking-normal text-slate-950 sm:text-4xl">
-                  {food.name}
-                </h1>
+              <p className="cyber-kicker mt-5">{matchedCity.province} · {matchedCity.city} · Food Knowledge Graph</p>
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h1 className="section-title-cyber text-4xl sm:text-5xl">{food.name}</h1>
+                  <p className="mt-3 max-w-2xl text-sm leading-7 text-orange-50/72">{food.intro.slice(0, 120)}...</p>
+                </div>
                 <button
                   type="button"
                   onClick={() => toggleFoodFavorite(food.id)}
-                  className={`w-fit rounded-xl border px-3 py-2 text-sm font-medium transition ${
-                    isFavorite
-                      ? "border-red-600 bg-red-50 text-red-800"
-                      : "border-slate-200 bg-white text-slate-700 hover:border-red-200 hover:text-red-700"
-                  }`}
+                  className={isFavorite ? "neon-button neon-button-active w-fit" : "neon-button w-fit"}
                 >
                   {isFavorite ? "已收藏" : "收藏美食"}
                 </button>
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2">
                 <InfoPill label="分类" value={food.category} />
                 <InfoPill label="口味" value={food.taste ?? "待补充"} />
-                <InfoPill label="关联" value={`${knowledgeNode?.relations.length ?? 0} 个节点`} />
+                <InfoPill label="关联" value={isGraphLoading ? "加载中" : `${knowledgeNode?.relations.length ?? 0} 个节点`} />
               </div>
 
-              <div className="mt-6 space-y-6">
+              <div className="mt-6 grid gap-4">
                 {aliases.length ? <TagSection title="别名与检索词" items={aliases} tone="slate" /> : null}
                 <TextSection title="详细介绍" content={food.intro} />
                 <TextSection title="历史故事" content={food.history ?? "待补充"} />
@@ -167,53 +170,61 @@ export function FoodPage() {
               </div>
             </div>
 
-            <aside className="border-t border-slate-200 bg-[#fbf7ef] p-4 sm:p-5 lg:border-l lg:border-t-0">
+            <aside className="border-t border-orange-300/16 bg-slate-950/34 p-4 sm:p-5 lg:border-l lg:border-t-0">
               <FoodImageGallery food={food} />
 
-              <dl className="mt-5 grid gap-3 text-sm">
-                <InfoRow label="所属城市" value={matchedCity.city} />
-                <InfoRow label="所属省份" value={matchedCity.province} />
-                <InfoRow label="分类" value={food.category} />
-                <InfoRow label="口味" value={food.taste ?? "待补充"} />
-              </dl>
+              <section className="micro-panel mt-5">
+                <p className="cyber-kicker">Exhibit File</p>
+                <h2 className="mt-2 text-xl font-semibold text-orange-50">展品档案</h2>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <MiniStat label="图谱关联" value={isGraphLoading ? "..." : knowledgeNode?.relations.length ?? 0} accent />
+                  <MiniStat label="主要食材" value={food.ingredients?.length ?? 0} />
+                </div>
+                <dl className="mt-4 grid gap-3 text-sm">
+                  <InfoRow label="所属城市" value={matchedCity.city} />
+                  <InfoRow label="所属省份" value={matchedCity.province} />
+                  <InfoRow label="分类" value={food.category} />
+                  <InfoRow label="口味" value={food.taste ?? "待补充"} />
+                </dl>
+              </section>
             </aside>
           </div>
         </section>
 
-        <section className="mt-5 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-red-700">Knowledge Graph</p>
-              <h2 className="mt-2 text-xl font-semibold text-slate-950">关联菜品</h2>
-            </div>
-            <p className="text-sm text-slate-500">similar / variant / parent</p>
-          </div>
+        <section id="knowledge-graph" className="cyber-section cyber-grid-panel mt-5 p-4 sm:p-5">
+          <SectionHeader
+            className="relative z-10"
+            eyebrow="Knowledge Graph"
+            title="关联菜品"
+            description="沿着 similar、variant、parent 三类关系继续浏览同类菜品、地方变体和基础菜品。"
+            action={<span className="neon-chip">similar / variant / parent</span>}
+          />
 
-          {relatedFoods.length ? (
-            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {isGraphLoading ? (
+            <div className="relative z-10 mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="h-36 animate-pulse rounded-2xl bg-orange-100/10" />
+              ))}
+            </div>
+          ) : relatedFoods.length ? (
+            <div className="relative z-10 mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {relatedFoods.map((relatedFood) => (
-                <Link
-                  key={`${relatedFood.relationType}-${relatedFood.foodId}`}
-                  to={`/food/${relatedFood.foodId}`}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-orange-200 hover:bg-white hover:shadow-sm"
-                >
-                  <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-800">
-                    {RELATION_LABELS[relatedFood.relationType]}
-                  </span>
-                  <h3 className="mt-3 text-lg font-semibold text-slate-950">{relatedFood.name}</h3>
-                  <p className="mt-1 text-xs text-slate-500">
+                <Link key={`${relatedFood.relationType}-${relatedFood.foodId}`} to={`/food/${relatedFood.foodId}`} className="graph-card graph-node-card">
+                  <span className="neon-chip">{RELATION_LABELS[relatedFood.relationType]}</span>
+                  <h3 className="mt-3 text-lg font-semibold text-orange-50">{relatedFood.name}</h3>
+                  <p className="mt-1 text-xs text-orange-100/58">
                     {relatedFood.province} · {relatedFood.city} · {relatedFood.category}
                   </p>
-                  {relatedFood.reason ? (
-                    <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{relatedFood.reason}</p>
-                  ) : null}
+                  {relatedFood.reason ? <p className="mt-3 line-clamp-2 text-sm leading-6 text-orange-50/66">{relatedFood.reason}</p> : null}
                 </Link>
               ))}
             </div>
           ) : (
-            <p className="mt-4 rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-              暂无自动关联菜品，后续补充别名和食材后会自动生成更多关系。
-            </p>
+            <EmptyStatePanel
+              className="relative z-10 mt-4"
+              title="暂无自动关联菜品"
+              description="后续补充别名、食材和分类细节后，这里会自动生成更多可继续探索的关系。"
+            />
           )}
         </section>
       </div>
@@ -223,10 +234,10 @@ export function FoodPage() {
 
 function DetailLoading() {
   return (
-    <main className="min-h-screen bg-[#f7f2ea] px-4 py-5 sm:px-6 lg:px-8">
+    <main className="cyber-page px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <div className="h-12 animate-pulse rounded-xl bg-white/80 shadow-sm" />
-        <div className="mt-5 h-[640px] animate-pulse rounded-xl bg-white/80 shadow-sm" />
+        <div className="h-12 animate-pulse rounded-2xl bg-orange-100/10" />
+        <div className="mt-5 h-[640px] animate-pulse rounded-2xl bg-orange-100/10" />
       </div>
     </main>
   )

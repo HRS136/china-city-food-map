@@ -1,5 +1,4 @@
 import { cityIndex, foodIndex } from "./foodIndex"
-import { resolveFoodIdByAlias } from "./foodKnowledgeGraph"
 import { loadProvinceDataById } from "./provinceLoaders"
 import type { CityFood, Food } from "./types"
 
@@ -25,8 +24,14 @@ export async function loadCityById(cityId: string) {
 }
 
 export async function loadFoodById(foodId: string): Promise<FoodRouteRecord | undefined> {
-  const resolvedFoodId = resolveFoodIdByAlias(foodId) ?? foodId
-  const foodRecord = foodIndex[resolvedFoodId]
+  let resolvedFoodId = foodId
+  let foodRecord = foodIndex[resolvedFoodId]
+
+  if (!foodRecord) {
+    const { resolveFoodIdByAlias } = await import("./foodKnowledgeGraph")
+    resolvedFoodId = (await resolveFoodIdByAlias(foodId)) ?? foodId
+    foodRecord = foodIndex[resolvedFoodId]
+  }
 
   if (!foodRecord) {
     return undefined
